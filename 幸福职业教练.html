@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FAFAF8">
+<title>幸福职业教练</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FAFAF8;--bg2:#F3F1EC;--bg3:#EAE8E1;
+  --text:#1C1B17;--text2:#6B6860;--text3:#A8A69E;
+  --border:rgba(60,55,40,0.12);--border2:rgba(60,55,40,0.22);
+  --accent:#2B5EA7;--accent-light:#EBF0FA;
+  --gold:#B8860B;--gold-light:#FDF5DC;
+  --green:#2D6A4F;--green-light:#EAF4EE;
+  --red:#C0392B;--red-light:#FDECEA;
+  --pill:999px;--radius:16px;--rsm:10px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#141310;--bg2:#211F1A;--bg3:#2A2822;
+  --text:#F0EDE4;--text2:#A8A49A;--text3:#6B6860;
+  --border:rgba(255,250,230,0.1);--border2:rgba(255,250,230,0.18);
+  --accent:#6B9FE4;--accent-light:#1A2840;
+  --gold:#E8BC45;--gold-light:#2C2410;
+  --green:#5DA882;--green-light:#152618;
+  --red:#E57373;--red-light:#2C1010;
+}}
+html,body{height:100%;background:var(--bg);font-family:'Noto Sans SC',system-ui,sans-serif;color:var(--text);overflow:hidden}
+
+/* ── Key Screen ── */
+#keyScreen{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 28px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+#keyScreen.gone{display:none}
+.ks-logo{font-family:'Noto Serif SC',serif;font-size:26px;font-weight:600;margin-bottom:6px;text-align:center}
+.ks-card{width:100%;background:var(--bg2);border-radius:var(--radius);border:.5px solid var(--border2);padding:20px 18px;margin-bottom:14px}
+.ks-title{font-size:14px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.ks-title i{font-size:16px;color:var(--accent)}
+.ks-desc{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:14px}
+.ks-desc a{color:var(--accent);text-decoration:none}
+.ks-row{display:flex;align-items:center;background:var(--bg);border-radius:var(--rsm);border:.5px solid var(--border2);padding:0 12px;gap:6px}
+.ks-row input{flex:1;border:none;background:transparent;height:44px;font-size:13px;outline:none;color:var(--text);font-family:monospace;min-width:0}
+.ks-row input::placeholder{font-family:'Noto Sans SC',system-ui,sans-serif;color:var(--text3);font-size:12px}
+.eye{border:none;background:none;color:var(--text3);font-size:17px;cursor:pointer;padding:4px;display:flex}
+.ks-hint{font-size:11px;color:var(--text3);margin-top:7px;line-height:1.6}
+.ks-err{font-size:11px;color:var(--red);margin-top:6px;display:none}
+.ks-btn{width:100%;height:48px;background:var(--accent);color:#fff;border:none;border-radius:var(--rsm);font-size:15px;font-weight:500;font-family:'Noto Sans SC',system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px}
+.ks-btn:active{opacity:.8}
+.ks-note{font-size:11px;color:var(--text3);text-align:center;margin-top:14px;line-height:1.7}
+
+/* ── Main App ── */
+#mainApp{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:480px;margin:0 auto}
+#mainApp.gone{display:none}
+
+/* ── History Panel ── */
+#histPanel{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .3s ease}
+#histPanel.open{transform:translateX(0)}
+.hist-header{padding:52px 20px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;border-bottom:.5px solid var(--border)}
+.hist-back{width:32px;height:32px;border-radius:50%;border:.5px solid var(--border2);background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hist-back i{font-size:16px;color:var(--text2)}
+.hist-title{font-family:'Noto Serif SC',serif;font-size:17px;font-weight:600}
+.hist-list{flex:1;overflow-y:auto;padding:12px 16px;-webkit-overflow-scrolling:touch}
+.hist-list::-webkit-scrollbar{display:none}
+.hist-empty{text-align:center;color:var(--text3);font-size:14px;padding:60px 20px;line-height:1.8}
+.hist-item{background:var(--bg2);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;cursor:pointer;border:.5px solid var(--border);transition:background .15s}
+.hist-item:active{background:var(--bg3)}
+.hist-date{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+.hist-date-badge{font-size:11px;background:var(--accent-light);color:var(--accent);padding:2px 8px;border-radius:var(--pill)}
+.hist-preview{font-size:12px;color:var(--text3);line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hist-msgs{font-size:11px;color:var(--text3);margin-top:6px}
+
+/* ── Viewing old day banner ── */
+#viewingBanner{display:none;flex-shrink:0;background:var(--gold-light);border-bottom:.5px solid rgba(184,134,11,.2);padding:8px 16px;align-items:center;justify-content:space-between}
+#viewingBanner.show{display:flex}
+.vb-text{font-size:12px;color:var(--gold);font-weight:500}
+.vb-back{font-size:12px;color:var(--accent);cursor:pointer;padding:4px 0}
+
+/* ── Header ── */
+.header{padding:52px 20px 14px;flex-shrink:0}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-family:'Noto Serif SC',serif;font-size:19px;font-weight:600;letter-spacing:.03em}
+.hright{display:flex;align-items:center;gap:8px}
+.streak{font-size:12px;font-weight:500;background:var(--gold-light);color:var(--gold);padding:4px 12px;border-radius:var(--pill);border:.5px solid rgba(184,134,11,.3)}
+.icon-btn{width:30px;height:30px;border-radius:50%;border:.5px solid var(--border2);background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-btn i{font-size:15px;color:var(--text2)}
+.date-line{font-size:13px;color:var(--text3)}
+
+/* ── Photos ── */
+.photo-strip{padding:0 20px 12px;flex-shrink:0}
+.photo-strip-inner{display:flex;gap:10px}
+.photo-slot{flex:1;aspect-ratio:1;border-radius:var(--rsm);border:1px dashed var(--border2);background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
+.photo-slot:active{background:var(--bg3)}
+.photo-slot i{font-size:20px;color:var(--text3)}
+.photo-slot span{font-size:10px;color:var(--text3);margin-top:4px}
+.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-slot input{display:none}
+.rm-btn{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.55);border:none;display:none;align-items:center;justify-content:center;color:#fff;font-size:11px;cursor:pointer;z-index:2}
+.photo-slot.has-photo .rm-btn{display:flex}
+.photo-slot.has-photo>i,.photo-slot.has-photo>span{display:none}
+
+/* ── Chat ── */
+.chat-area{flex:1;overflow-y:auto;padding:0 16px;-webkit-overflow-scrolling:touch}
+.chat-area::-webkit-scrollbar{display:none}
+.msg-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:12px;animation:fadeUp .25s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-row.user{flex-direction:row-reverse}
+.avatar{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;margin-bottom:2px}
+.avatar.coach{background:var(--accent-light);color:var(--accent)}
+.avatar.user{background:var(--green-light);color:var(--green);font-family:'Noto Serif SC',serif}
+.bubble{max-width:82%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.7;word-break:break-word}
+.msg-row.coach .bubble{background:var(--bg2);border-bottom-left-radius:4px}
+.msg-row.user .bubble{background:var(--accent);border-bottom-right-radius:4px;color:#fff}
+.section-lbl{font-size:12px;font-weight:500;color:var(--text2);display:flex;align-items:center;gap:5px;margin:10px 0 5px}
+.section-lbl:first-child{margin-top:0}
+.section-lbl i{font-size:14px}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tag{font-size:11px;padding:2px 9px;border-radius:var(--pill)}
+.tag.blue{background:var(--accent-light);color:var(--accent)}
+.tag.green{background:var(--green-light);color:var(--green)}
+.tag.gold{background:var(--gold-light);color:var(--gold)}
+.step-list{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.step-item{font-size:13px;line-height:1.6}
+.thinking-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--text3);animation:blink 1.2s infinite;margin:0 1px}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* ── Chips ── */
+.chips-row{padding:0 16px 10px;display:flex;gap:7px;overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+.chips-row::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;font-size:12px;padding:6px 13px;border-radius:var(--pill);border:.5px solid var(--border2);background:var(--bg);color:var(--text2);cursor:pointer;white-space:nowrap}
+.chip:active{background:var(--bg3)}
+
+/* ── Input ── */
+.input-bar{flex-shrink:0;padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:.5px solid var(--border);display:flex;align-items:flex-end;gap:8px}
+.input-wrap{flex:1;background:var(--bg2);border-radius:22px;border:.5px solid var(--border);display:flex;align-items:flex-end;padding:8px 14px}
+.input-wrap:focus-within{border-color:var(--border2)}
+textarea#inp{flex:1;resize:none;border:none;background:transparent;font-size:15px;line-height:1.5;max-height:96px;outline:none;color:var(--text);font-family:'Noto Sans SC',system-ui,sans-serif}
+textarea#inp::placeholder{color:var(--text3)}
+.send-btn{width:40px;height:40px;border-radius:50%;background:var(--accent);border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:opacity .15s,transform .1s}
+.send-btn:active{transform:scale(.93)}.send-btn:disabled{opacity:.35}
+.send-btn i{font-size:18px;color:#fff}
+.spacer{height:8px;flex-shrink:0}
+.done-btn{flex-shrink:0;height:40px;padding:0 14px;border-radius:var(--pill);background:var(--green-light);border:.5px solid rgba(45,106,79,.25);color:var(--green);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap}
+.done-btn:active{opacity:.7}
+#doneModal{display:none;position:fixed;inset:0;z-index:400;background:rgba(14,13,10,.7);align-items:flex-end;justify-content:center}
+#doneModal.show{display:flex}
+.dm-sheet{width:100%;max-width:480px;background:var(--bg);border-radius:24px 24px 0 0;padding:28px 24px calc(32px + env(safe-area-inset-bottom));animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.dm-icon{width:56px;height:56px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.dm-icon i{font-size:26px;color:var(--green)}
+.dm-title{text-align:center;font-family:'Noto Serif SC',serif;font-size:20px;font-weight:600;margin-bottom:6px}
+.dm-sub{text-align:center;font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.7}
+.dm-words{background:var(--bg2);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;font-size:13px;color:var(--text2);line-height:1.8;border:.5px solid var(--border);max-height:150px;overflow-y:auto}
+.dm-streak{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--gold);font-weight:500;margin-bottom:20px}
+.dm-confirm{width:100%;height:48px;background:var(--accent);color:#fff;border:none;border-radius:var(--rsm);font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;margin-bottom:10px}
+.dm-confirm:active{opacity:.8}
+.dm-cancel{width:100%;height:44px;background:transparent;color:var(--text2);border:.5px solid var(--border2);border-radius:var(--rsm);font-size:14px;font-family:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- Key 设置页 -->
+<div id="keyScreen">
+  <div class="ks-logo">幸福职业教练</div>
+  <div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:28px;line-height:1.7">你的 AI 幸福职业教练<br>填入通义千问 Key，只需一次</div>
+  <div class="ks-card">
+    <div class="ks-title"><i class="ti ti-key"></i> 通义千问 API Key</div>
+    <div class="ks-desc">Key 仅保存在你的手机本地，不上传任何地方。<br>没有？去 <a href="https://bailian.console.aliyun.com/apiKey" target="_blank">bailian.console.aliyun.com/apiKey</a> 获取。</div>
+    <div class="ks-row">
+      <input type="password" id="keyInp" placeholder="sk-xxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+      <button class="eye" onclick="toggleEye()"><i class="ti ti-eye" id="eyeIco"></i></button>
+    </div>
+    <div class="ks-hint">格式：sk-xxxxxxxx…</div>
+    <div class="ks-err" id="ksErr">Key 格式不对，请检查后重试</div>
+  </div>
+  <button class="ks-btn" onclick="saveKey()"><i class="ti ti-sparkles"></i> 开始记录今天</button>
+  <div class="ks-note">Key 存在本机，随时点右上角 ⚙ 更换</div>
+</div>
+
+<!-- 历史面板 -->
+<div id="histPanel">
+  <div class="hist-header">
+    <div class="hist-back" onclick="closeHist()"><i class="ti ti-arrow-left"></i></div>
+    <div class="hist-title">历史记录</div>
+  </div>
+  <div class="hist-list" id="histList"></div>
+</div>
+
+<!-- 主界面 -->
+<div id="mainApp">
+  <div id="viewingBanner">
+    <div class="vb-text" id="vbText">正在查看历史记录</div>
+    <div class="vb-back" onclick="backToToday()">回到今天 →</div>
+  </div>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">幸福职业教练</div>
+      <div class="hright">
+        <div class="streak" id="streakEl">🔥 第 1 天</div>
+        <div class="icon-btn" onclick="openHist()" title="历史记录"><i class="ti ti-clock"></i></div>
+        <div class="icon-btn" onclick="showKeyScreen()" title="设置"><i class="ti ti-settings"></i></div>
+      </div>
+    </div>
+    <div class="date-line" id="dateEl"></div>
+  </div>
+
+  <div class="photo-strip">
+    <div class="photo-strip-inner">
+      <div class="photo-slot" id="slot0" onclick="pickPhoto(0)">
+        <input type="file" id="f0" accept="image/*" onchange="onPhoto(event,0)">
+        <i class="ti ti-camera"></i><span>照片</span>
+        <button class="rm-btn" onclick="rmPhoto(event,0)"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="photo-slot" id="slot1" onclick="pickPhoto(1)">
+        <input type="file" id="f1" accept="image/*" onchange="onPhoto(event,1)">
+        <i class="ti ti-camera"></i><span>照片</span>
+        <button class="rm-btn" onclick="rmPhoto(event,1)"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="photo-slot" id="slot2" onclick="pickPhoto(2)">
+        <input type="file" id="f2" accept="image/*" onchange="onPhoto(event,2)">
+        <i class="ti ti-camera"></i><span>照片</span>
+        <button class="rm-btn" onclick="rmPhoto(event,2)"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chat">
+    <div class="spacer"></div>
+    <div class="msg-row coach" id="welcomeMsg">
+      <div class="avatar coach">✦</div>
+      <div class="bubble">
+        <div class="section-lbl"><i class="ti ti-mood-smile"></i> 你好，我是你的幸福职业教练</div>
+        和我聊聊今天发生了什么吧——工作、情绪、小确幸，什么都行 ✨
+      </div>
+    </div>
+  </div>
+
+  <div class="chips-row" id="chipsRow">
+    <div class="chip" onclick="fillChip('今天工作压力很大，但完成了一个重要项目')">💼 完成重要工作</div>
+    <div class="chip" onclick="fillChip('今天和家人朋友相聚，很开心')">🤝 和朋友相聚</div>
+    <div class="chip" onclick="fillChip('今天情绪有些低落，不太有动力')">💭 情绪有点低</div>
+    <div class="chip" onclick="fillChip('今天学了新技能，感觉很充实')">📚 学了新东西</div>
+    <div class="chip" onclick="fillChip('今天很平淡，没什么特别的事')">☁️ 平淡的一天</div>
+  </div>
+
+  <div class="input-bar" id="inputBar">
+    <div class="input-wrap">
+      <textarea id="inp" rows="1" placeholder="今天发生了什么？" oninput="resize(this)" onkeydown="onKey(event)"></textarea>
+    </div>
+    <button class="send-btn" id="sendBtn" onclick="send()">
+      <i class="ti ti-arrow-up"></i>
+    </button>
+    <button class="done-btn" onclick="showDoneModal()">完成今天 ✓</button>
+  </div>
+</div>
+
+<!-- 完成弹窗 -->
+<div id="doneModal" onclick="closeDoneModal(event)">
+  <div class="dm-sheet">
+    <div class="dm-icon"><i class="ti ti-confetti"></i></div>
+    <div class="dm-title">今日记录完成 🎉</div>
+    <div class="dm-sub">你今天的幸福职业教练陪伴已结束<br>记录已自动保存，明天见 🌱</div>
+    <div class="dm-words" id="dmWords"></div>
+    <div class="dm-streak" id="dmStreak"></div>
+    <button class="dm-confirm" onclick="confirmDone()">✓ 保存并清空，明天见</button>
+    <button class="dm-cancel" onclick="document.getElementById('doneModal').classList.remove('show')">继续聊天</button>
+  </div>
+</div>
+
+<script>
+const photos=[null,null,null];
+let conv=[];
+let busy=false;
+let apiKey='';
+let todayKey='';
+let isViewingHistory=false;
+
+/* ── 日期工具 ── */
+function dateKey(d){return d.toISOString().slice(0,10);} // YYYY-MM-DD
+function dateLabel(k){
+  const d=new Date(k+'T12:00:00');
+  return d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+}
+
+/* ── Key 管理 ── */
+(function(){
+  const k=localStorage.getItem('sh_qwen_key')||'';
+  if(k&&k.startsWith('sk-')){apiKey=k;document.getElementById('keyScreen').classList.add('gone');bootMain();}
+})();
+function toggleEye(){
+  const inp=document.getElementById('keyInp'),ico=document.getElementById('eyeIco');
+  inp.type=inp.type==='password'?'text':'password';
+  ico.className=inp.type==='password'?'ti ti-eye':'ti ti-eye-off';
+}
+function saveKey(){
+  const v=document.getElementById('keyInp').value.trim();
+  const err=document.getElementById('ksErr');
+  if(!v.startsWith('sk-')||v.length<20){err.style.display='block';return;}
+  err.style.display='none';apiKey=v;
+  localStorage.setItem('sh_qwen_key',v);
+  document.getElementById('keyScreen').classList.add('gone');
+  bootMain();
+}
+function showKeyScreen(){
+  document.getElementById('keyInp').value=apiKey;
+  document.getElementById('keyScreen').classList.remove('gone');
+}
+
+/* ── Boot ── */
+function bootMain(){
+  const now=new Date();
+  todayKey=dateKey(now);
+  document.getElementById('dateEl').textContent=dateLabel(todayKey);
+  // streak
+  let streak=parseInt(localStorage.getItem('sh_streak')||'1');
+  const last=localStorage.getItem('sh_date')||'';
+  const yest=new Date(now);yest.setDate(yest.getDate()-1);
+  const yesterdayKey=dateKey(yest);
+  if(last&&last!==todayKey){streak=last===yesterdayKey?streak+1:1;localStorage.setItem('sh_streak',streak);localStorage.setItem('sh_date',todayKey);}
+  else if(!last){localStorage.setItem('sh_date',todayKey);localStorage.setItem('sh_streak','1');}
+  document.getElementById('streakEl').textContent='🔥 连续第 '+streak+' 天';
+  // load today's saved conversation
+  loadDay(todayKey, false);
+}
+
+/* ── 历史存储 ── */
+function saveToday(){
+  if(conv.length===0)return;
+  const days=getDaysList();
+  if(!days.includes(todayKey))days.unshift(todayKey);
+  localStorage.setItem('sh_days',JSON.stringify(days));
+  localStorage.setItem('sh_conv_'+todayKey,JSON.stringify(conv));
+}
+function getDaysList(){
+  try{return JSON.parse(localStorage.getItem('sh_days')||'[]');}catch{return[];}
+}
+function loadDay(key, isHistory){
+  isViewingHistory=isHistory;
+  conv=[];
+  // clear chat
+  const chat=document.getElementById('chat');
+  chat.innerHTML='<div class="spacer"></div>';
+  // welcome msg only for today
+  if(!isHistory){
+    const saved=localStorage.getItem('sh_conv_'+key);
+    if(saved){
+      try{
+        const msgs=JSON.parse(saved);
+        conv=msgs;
+        msgs.forEach(m=>{
+          renderMsg(m.role==='user'?'user':'coach', m.content);
+        });
+      }catch{}
+    } else {
+      // fresh day
+      const w=document.createElement('div');w.className='msg-row coach';w.id='welcomeMsg';
+      w.innerHTML='<div class="avatar coach">✦</div><div class="bubble"><div class="section-lbl"><i class="ti ti-mood-smile"></i> 你好，我是你的幸福职业教练</div>和我聊聊今天发生了什么吧——工作、情绪、小确幸，什么都行 ✨</div>';
+      chat.appendChild(w);
+    }
+    document.getElementById('viewingBanner').classList.remove('show');
+    document.getElementById('chipsRow').style.display='';
+    document.getElementById('inputBar').style.display='';
+  } else {
+    // history view — read only
+    const saved=localStorage.getItem('sh_conv_'+key);
+    if(saved){
+      try{
+        const msgs=JSON.parse(saved);
+        msgs.forEach(m=>renderMsg(m.role==='user'?'user':'coach', m.content));
+      }catch{}
+    }
+    document.getElementById('vbText').textContent='查看 '+dateLabel(key);
+    document.getElementById('viewingBanner').classList.add('show');
+    document.getElementById('chipsRow').style.display='none';
+    document.getElementById('inputBar').style.display='none';
+    chat.scrollTop=chat.scrollHeight;
+  }
+}
+
+function backToToday(){
+  loadDay(todayKey, false);
+  document.getElementById('dateEl').textContent=dateLabel(todayKey);
+}
+
+/* ── 历史面板 ── */
+function openHist(){
+  const list=document.getElementById('histList');
+  list.innerHTML='';
+  const days=getDaysList();
+  if(days.length===0){
+    list.innerHTML='<div class="hist-empty">还没有历史记录<br>每次聊天都会自动保存 🌱</div>';
+  } else {
+    days.forEach(k=>{
+      const item=document.createElement('div');
+      item.className='hist-item';
+      const isToday=k===todayKey;
+      // get preview from first user message
+      let preview='';
+      try{
+        const msgs=JSON.parse(localStorage.getItem('sh_conv_'+k)||'[]');
+        const first=msgs.find(m=>m.role==='user');
+        if(first)preview=first.content.slice(0,60)+(first.content.length>60?'…':'');
+        const count=msgs.filter(m=>m.role==='user').length;
+        item.innerHTML=`<div class="hist-date">${dateLabel(k)}${isToday?'<span class="hist-date-badge">今天</span>':''}</div><div class="hist-preview">${preview||'（无内容）'}</div><div class="hist-msgs">${count} 条对话</div>`;
+      }catch{
+        item.innerHTML=`<div class="hist-date">${dateLabel(k)}</div>`;
+      }
+      item.onclick=()=>{
+        closeHist();
+        document.getElementById('dateEl').textContent=dateLabel(k);
+        loadDay(k, !isToday);
+      };
+      list.appendChild(item);
+    });
+  }
+  document.getElementById('histPanel').classList.add('open');
+}
+function closeHist(){document.getElementById('histPanel').classList.remove('open');}
+
+/* ── Photos ── */
+function pickPhoto(i){if(isViewingHistory)return;document.getElementById('f'+i).click();}
+function onPhoto(e,i){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{photos[i]=ev.target.result;const slot=document.getElementById('slot'+i);slot.classList.add('has-photo');let img=slot.querySelector('img');if(!img){img=document.createElement('img');slot.insertBefore(img,slot.querySelector('.rm-btn'));}img.src=ev.target.result;};
+  r.readAsDataURL(file);
+}
+function rmPhoto(e,i){e.stopPropagation();photos[i]=null;const slot=document.getElementById('slot'+i);slot.classList.remove('has-photo');const img=slot.querySelector('img');if(img)img.remove();document.getElementById('f'+i).value='';}
+
+/* ── Input ── */
+function fillChip(t){const ta=document.getElementById('inp');ta.value=t;resize(ta);ta.focus();}
+function resize(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,96)+'px';}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>600){e.preventDefault();send();}}
+
+/* ── Chat render ── */
+function renderMsg(role, content){
+  const chat=document.getElementById('chat');
+  const row=document.createElement('div');row.className='msg-row '+role;
+  const av=document.createElement('div');av.className='avatar '+role;av.textContent=role==='user'?'我':'✦';
+  const bub=document.createElement('div');bub.className='bubble';
+  if(role==='user')bub.textContent=content;else bub.innerHTML=content;
+  row.appendChild(av);row.appendChild(bub);
+  chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+}
+function addMsg(role,content){
+  renderMsg(role,content);
+  conv.push({role:role==='user'?'user':'assistant',content});
+  saveToday();
+}
+function showThinking(){
+  const chat=document.getElementById('chat');
+  const row=document.createElement('div');row.className='thinking-row';row.id='thinking';
+  const av=document.createElement('div');av.className='avatar coach';av.textContent='✦';
+  const bub=document.createElement('div');bub.className='bubble';bub.style.cssText='background:var(--bg2);padding:10px 14px';
+  bub.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+  row.appendChild(av);row.appendChild(bub);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+}
+function rmThinking(){const el=document.getElementById('thinking');if(el)el.remove();}
+
+const SYS=`你是温暖智慧的幸福职业教练。用户分享今天的生活，你用 HTML 格式回复三部分：1.行为总结（2-3句）+标签 2.职业与幸福反思（3-4句有深度）3.接下来建议（2-3条具体行动）
+模板：<div class="section-lbl"><i class="ti ti-clipboard-list"></i> 今日行为总结</div>[总结]<div class="tag-row"><span class="tag blue">标签1</span><span class="tag green">标签2</span></div><div class="section-lbl"><i class="ti ti-brain"></i> 职业与幸福反思</div>[反思]<div class="section-lbl"><i class="ti ti-rocket"></i> 接下来的建议</div><div class="step-list"><div class="step-item">① 建议一</div><div class="step-item">② 建议二</div><div class="step-item">③ 建议三</div></div>
+语气温暖睿智像真正关心你的老友。`;
+
+async function send(){
+  if(busy||isViewingHistory)return;
+  const ta=document.getElementById('inp');
+  const text=ta.value.trim();if(!text)return;
+  ta.value='';ta.style.height='auto';
+  // remove welcome msg if present
+  const wm=document.getElementById('welcomeMsg');if(wm)wm.remove();
+  addMsg('user',text);
+  busy=true;document.getElementById('sendBtn').disabled=true;showThinking();
+
+  const pc=photos.filter(Boolean).length;
+  const sysMsg=SYS+(pc>0?'\n用户今天上传了'+pc+'张照片。':'');
+  const apiMsgs=conv.map(m=>({role:m.role,content:m.content}));
+
+  try{
+    const res=await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+      body:JSON.stringify({model:'qwen-turbo',max_tokens:1000,messages:[{role:'system',content:sysMsg},...apiMsgs]})
+    });
+    const data=await res.json();
+    rmThinking();
+    if(data.error){
+      let msg='出错了：'+data.error.message;
+      if(data.error.code==='invalid_api_key')msg='API Key 不对，点右上角 ⚙ 重新填写';
+      if(data.error.code==='insufficient_quota')msg='额度用完了，请去充值 💰';
+      renderMsg('coach',msg);
+    }else{
+      const reply=data.choices?.[0]?.message?.content||'收到 💛';
+      addMsg('coach',reply);
+    }
+  }catch(e){
+    rmThinking();
+    renderMsg('coach','网络连不上，请检查手机网络后重试 💛');
+  }
+  busy=false;document.getElementById('sendBtn').disabled=false;
+}
+/* ── 完成弹窗 ── */
+function showDoneModal(){
+  if(conv.length===0){alert('今天还没有记录，先聊聊再完成吧 💛');return;}
+  const lastCoach=[...conv].reverse().find(m=>m.role==='assistant');
+  let words='今天的记录已保存 ✦';
+  if(lastCoach){
+    const tmp=document.createElement('div');tmp.innerHTML=lastCoach.content;
+    const steps=tmp.querySelectorAll('.step-item');
+    if(steps.length)words='今日行动提醒：\n'+[...steps].map(s=>s.textContent.trim()).join('\n');
+    else words=tmp.textContent.replace(/\s+/g,' ').trim().slice(0,120)+'…';
+  }
+  document.getElementById('dmWords').textContent=words;
+  const streak=localStorage.getItem('sh_streak')||'1';
+  document.getElementById('dmStreak').textContent='🔥 你已连续记录 '+streak+' 天，继续加油！';
+  document.getElementById('doneModal').classList.add('show');
+}
+function closeDoneModal(e){
+  if(e.target===document.getElementById('doneModal'))document.getElementById('doneModal').classList.remove('show');
+}
+function confirmDone(){
+  saveToday();
+  document.getElementById('doneModal').classList.remove('show');
+  conv=[];
+  const chat=document.getElementById('chat');
+  chat.innerHTML='<div class="spacer"></div>';
+  const w=document.createElement('div');w.className='msg-row coach';
+  w.innerHTML='<div class="avatar coach">✦</div><div class="bubble"><div class="section-lbl"><i class="ti ti-check"></i> 今天的记录已完成</div>好好休息，明天继续 🌙<br><br>点右上角 🕐 可以回顾今天的内容。</div>';
+  chat.appendChild(w);
+  [0,1,2].forEach(i=>{photos[i]=null;const slot=document.getElementById('slot'+i);slot.classList.remove('has-photo');const img=slot.querySelector('img');if(img)img.remove();document.getElementById('f'+i).value='';});
+}
+
+</script>
+</body>
+</html>
